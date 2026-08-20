@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pudim-caramelo: #ae5525;
+  --color-pudim-massa: #e2ac53;
+  --color-pudim-creme: #fff3a1;
+  /* Novas cores estruturais para o Dark Mode */
+  --color-pudim-fundo: #0a0a0b;
+  --color-pudim-superficie: #18181b;
+  --color-pudim-borda: #27272a;
+}
+
+/* Otimiza a barra de rolagem para o modo escuro */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-pudim-fundo);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-pudim-borda);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-pudim-caramelo);
+}

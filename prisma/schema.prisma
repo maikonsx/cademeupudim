@@ -1,0 +1,93 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// --- MÓDULO DE ESTOQUE ---
+model Item {
+  id             String          @id @default(uuid())
+  name           String
+  type           ItemType
+  quantity       Float           @default(0)
+  unit           String
+  currentCost    Float           @default(0)
+  StockMovements StockMovement[]
+  updatedAt      DateTime        @updatedAt
+}
+
+enum ItemType {
+  ALIMENTO
+  EMBALAGEM
+  DIVERSO
+}
+
+model StockMovement {
+  id        String       @id @default(uuid())
+  itemId    String
+  type      MovementType
+  quantity  Float
+  totalCost Float
+  createdAt DateTime     @default(now())
+  
+  // O onDelete: Cascade vai aqui, no campo que faz a relação inversa
+  item      Item         @relation(fields: [itemId], references: [id], onDelete: Cascade)
+}
+
+enum MovementType {
+  IN
+  OUT
+}
+
+// --- MÓDULO DE RECEITAS (FICHA TÉCNICA) ---
+model Recipe {
+  id        String       @id @default(uuid())
+  name      String
+  yieldMl   Float        // Rendimento em ml
+  items     RecipeItem[]
+  createdAt DateTime     @default(now())
+}
+
+model RecipeItem {
+  id         String @id @default(uuid())
+  recipeId   String
+  ingredient String // Nome do ingrediente (texto livre para desacoplamento)
+  quantity   Float
+  unit       String
+  
+  recipe     Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+}
+
+// --- MÓDULO DE PEDIDOS E PRODUÇÃO ---
+model Order {
+  id           String      @id @default(uuid())
+  customerName String
+  status       OrderStatus @default(PENDING)
+  totalAmount  Float       @default(0)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  
+  items        OrderItem[]
+}
+
+model OrderItem {
+  id          String @id @default(uuid())
+  orderId     String
+  productName String // Nome do pudim vendido
+  quantity    Int
+  unitPrice   Float
+  
+  order       Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+enum OrderStatus {
+  PENDING
+  IN_PRODUCTION
+  COMPLETED
+  CANCELLED
+}
